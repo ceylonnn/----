@@ -48,7 +48,6 @@ volatile uint32_t mode = 0;  //0: no mode , 1: 25% duty , 2: 50% duty , 3: 75% d
 volatile uint16_t new_state = 0;   //0: no key pressed , 1: shot key pressed , 2: long key pressed
 volatile uint16_t last_state = 0;     // record the last state of the key
 volatile uint16_t tim_cnt = 0;   // record the time of the callback
-volatile uint16_t long_press_cnt = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -111,15 +110,17 @@ int main(void)
       HAL_TIM_Base_Start_IT(&htim2);
     }
     
-    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt >= 500)
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt >= 50)
     {
+      HAL_TIM_Base_Start_IT(&htim2);
+      last_state=new_state;
       new_state = 2;
       tim_cnt = 0;
       mode = 6;
-      long_press_cnt++;
     }
-    else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt < 500 && tim_cnt > 0)
+    else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt < 50 && tim_cnt > 0)
     {
+      last_state=new_state;
       new_state = 1;
       tim_cnt = 0;
       mode++;
@@ -131,12 +132,11 @@ int main(void)
 
     if (new_state == 2 && last_state == 2)
     {
+      mode = 0;
       new_state = 0;
+      last_state = 0;
     }
     
-    last_state = new_state;
-    
-
     float t=HAL_GetTick()/1000.0f;
     
     if (mode == 1)
@@ -149,14 +149,7 @@ int main(void)
     {duty=1.0;}
     if (mode == 6)
     {
-      if (long_press_cnt %2 == 0)
-      {
-      duty = 0;
-      }
-      else
-      {
       duty=0.5*sin(3.14*t)+0.5;
-      }
     }
 
     uint16_t arr=__HAL_TIM_GET_AUTORELOAD(&htim1);
@@ -211,7 +204,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM2)
   {
-    tim_cnt ++;
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_RESET)
+    {
+      tim_cnt ++;
+    }
+
     HAL_TIM_Base_Stop_IT(&htim2);
   }
 }
