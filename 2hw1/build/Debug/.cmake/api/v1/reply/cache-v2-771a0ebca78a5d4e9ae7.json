@@ -1222,7 +1222,7 @@
 					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "UNINITIALIZED",
+			"type" : "FILEPATH",
 			"value" : "C:/Users/a/Desktop/\u5b66\u4e60\u6587\u4ef6/\u7535\u63a7\u9879\u76ee/2hw1/cmake/gcc-arm-none-eabi.cmake"
 		},
 		{

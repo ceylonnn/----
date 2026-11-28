@@ -44,10 +44,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-volatile uint32_t begin = 0,end = 0;
-volatile uint8_t key = 0,key1 = 0,key2 = 0;
-volatile uint32_t duration = 0;
-volatile uint32_t tim_cnt=0;
+volatile uint32_t new_state = 0, last_state = 0;  //recode the state of the led
+volatile uint16_t tim_cnt = 0; 
+volatile uint8_t cnt_for_flicker = 0;  
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -102,25 +101,45 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    
-    if (key==1)
+
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_RESET)
     {
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_9);
+      HAL_TIM_Base_Start_IT(&htim1);
     }
-    else if (key==2)
+
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt >= 50)
     {
-      while (1)
-      {
-        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_9);
-        HAL_Delay(100);
-        if (key1==2 && key2==2)
-        {
-          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
-          break;
-        }
-      }
+      HAL_TIM_Base_Start_IT(&htim1);
+      last_state = new_state;
+      new_state = 2;
+      tim_cnt = 0;
     }
-    key=0;
+    else if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET && tim_cnt < 50 && tim_cnt > 0)
+    {
+      last_state = new_state;
+      new_state = 1;
+      tim_cnt = 0;
+    }
+
+    if (new_state == 1)
+    {
+      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_12);
+      new_state = 0;
+    }
+
+    if (new_state == 2 && HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_SET)
+    {
+      tim_cnt = 0;
+      HAL_TIM_Base_Start_IT(&htim1);
+    }
+
+    if (new_state == 2 && last_state == 2)
+    {
+      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, RESET);
+      new_state = 0;
+      last_state = 0;
+      cnt_for_flicker = 0;
+    }
   }
   /* USER CODE END 3 */
 }
@@ -165,30 +184,26 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
-{
-  if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_RESET)
-  {
-    begin=HAL_GetTick();
-    HAL_TIM_Base_Start_IT(&htim1);
-  }
-  else{
-    end=HAL_GetTick();
-    HAL_TIM_Base_Start_IT(&htim1);
-    duration=end-begin;
-    key=duration>1000?2:1;
-  }
-  key2=key1;
-  key1=key;
-}
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM1)
   {
-    tim_cnt++;
-    if (tim_cnt>=10){HAL_TIM_Base_Stop_IT(&htim1);}
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_4) == GPIO_PIN_RESET)
+    {
+      tim_cnt ++;
+    }
+    if (new_state == 2 && last_state != 2)
+    {
+      cnt_for_flicker ++;
+    }
+    if (cnt_for_flicker == 5)
+    {
+      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_12);
+      cnt_for_flicker = 0;
+    }
+    HAL_TIM_Base_Stop_IT(&htim1);
   }
-}      
+}
 /* USER CODE END 4 */
 
 /**
