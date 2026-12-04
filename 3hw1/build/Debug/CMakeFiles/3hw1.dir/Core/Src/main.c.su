@@ -1,0 +1,8 @@
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:70:16:crc8	24	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:84:16:parse_frame	24	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:95:6:app_usb_rx	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:111:5:main	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:187:6:SystemClock_Config	88	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:231:6:HAL_UART_TxCpltCallback	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:239:6:HAL_UART_RxCpltCallback	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw1/Core/Src/main.c:258:6:Error_Handler	4	static

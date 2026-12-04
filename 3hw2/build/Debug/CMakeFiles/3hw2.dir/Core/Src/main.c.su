@@ -1,0 +1,8 @@
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:68:13:feed_char	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:99:17:find_lcs	48	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:127:13:reply	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:139:6:app_usb_rx	24	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:152:5:main	96	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:223:6:SystemClock_Config	88	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:266:6:HAL_UART_RxCpltCallback	16	static
+C:/Users/a/Desktop/学习文件/电控项目/3hw2/Core/Src/main.c:280:6:Error_Handler	4	static
